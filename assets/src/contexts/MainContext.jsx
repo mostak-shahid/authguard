@@ -36,13 +36,13 @@ const settingsMenu = [
         icon: <IconCloud />,
     },
 
-    {
-        itemKey: "more",
-        text: __("More", "authguard"),
-        description: __("Adding more features to your Store.", "authguard"),
-        url: "/settings/more",
-        icon: <IconPlusCircle />,
-    },
+    // {
+    //     itemKey: "more",
+    //     text: __("More", "authguard"),
+    //     description: __("Adding more features to your Store.", "authguard"),
+    //     url: "/settings/more",
+    //     icon: <IconPlusCircle />,
+    // },
 
     {
         itemKey: "tools",

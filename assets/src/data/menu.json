@@ -168,12 +168,6 @@
                 "text": "MISC",
                 "description": "This section includes various miscellaneous settings that don't fit into the other categories but are essential for customizing and optimizing your plugin experience.",
                 "url": "/settings/misc"
-            },
-            {
-                "itemKey": "more",
-                "text": "More",
-                "description": "Enable additional features, extensions, and advanced options.",
-                "url": "/settings/more"
             }
         ]
     },

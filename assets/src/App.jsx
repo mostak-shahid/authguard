@@ -163,7 +163,7 @@ export default function App() {
     };
 
     const HorizontalMenuItems = [
-        { itemKey: 'dashboard', text: 'Dashboard', icon: <IconHome />, url: '/' },
+        // { itemKey: 'dashboard', text: 'Dashboard', icon: <IconHome />, url: '/' },
         { itemKey: 'settings', text: 'Settings', icon: <IconSetting />, url: '/settings' },
         { itemKey: 'feedback', text: 'Feedback', icon: <IconStar />, url: '/feedback' },
 
@@ -192,7 +192,8 @@ export default function App() {
                             <>
                                 <Text>{__('You\'re currently using the Free plan. ', 'authguard')}</Text>
                                 <Text>{__('Some settings and features are only available in ', 'authguard')}</Text>
-                                <b><Text link={{ href: 'https://semi.design', target: '_blank' }}>{__('Pro version.', 'authguard')}</Text></b>
+                                {/* <b><Text link={{ href: 'https://semi.design', target: '_blank' }}>{__('Pro version.', 'authguard')}</Text></b> */}
+                                <b><Text>{__('Pro version.', 'authguard')}</Text></b>
                             </>
                         }
                     />
@@ -211,63 +212,30 @@ export default function App() {
                         footerContent = {(
                             <Space className="header-menu-footer-content" align='center'>  
                                 {/* <Badge count={Details?.version} theme='light' countStyle={{padding: 8, height: 'auto'}} />     */}
-                                <Button theme='outline' icon={darkmode?<IconSun />:<IconMoon />} aria-label="Mode" onClick={switchingMode} />
-                                {/* <a
-                                    href="https://wordpress.org/support/plugin/authguard/"
-                                    target="_blank"
-                                    rel="noreferrer noopener"
-                                    aria-label={ __(
-                                        'Get support (opens in new tab)',
-                                        'authguard'
-                                    ) }
-                                >
-                                    <IconCustomerSupport/>
-                                </a>
-                                <a
-                                    href="https://wordpress.org/support/plugin/authguard/reviews/"
-                                    target="_blank"
-                                    rel="noreferrer noopener"
-                                    aria-label={ __(
-                                        'Leave a review (opens in new tab)',
-                                        'authguard'
-                                    ) }
-                                >
-                                    <IconStar/>
-                                </a> */}
-
-                                {/* <Button 
+                                <Button 
                                     theme='outline' 
-                                    icon={<IconCustomerSupport />} 
-                                    aria-label={__("Documentation", 'authguard')}
-                                    onClick={ () =>
-                                        window.open(
-                                            'https://wordpress.org/support/plugin/authguard/',
-                                            '_blank'
-                                        )
-                                    }
+                                    icon={darkmode?<IconSun />:<IconMoon />} 
+                                    aria-label={__("Mode", 'authguard')} onClick={switchingMode} 
                                 />
                                 <Button 
                                     theme='outline' 
-                                    icon={<IconStar />} 
-                                    aria-label={__("Help Center", 'authguard')} 
-
-                                    onClick={ () =>
-                                        window.open(
-                                            'https://wordpress.org/support/plugin/authguard/reviews/',
-                                            '_blank'
-                                        )
-                                    }
-                                /> */}
-
-                                {/* <Badge count={newsItems.filter(item => !readNewsIds.includes(item.id)).length || 0}>
-                                    <Button theme='outline' icon={<IconBellStroked />} onClick={() => handleNewsVisible(true)} aria-label="Screenshot" />
-                                </Badge> */}
+                                    icon={<IconCustomerSupport/>}
+                                    aria-label={__("Get support", 'authguard')} 
+                                    onClick={() => window.open('https://wordpress.org/support/plugin/authguard/', '_blank')}
+                                />
+                                <Button 
+                                    theme='outline' 
+                                    icon={<IconStar/>}
+                                    aria-label={__("Leave a review", 'authguard')} 
+                                    onClick={() => window.open('https://wordpress.org/support/plugin/authguard/reviews/', '_blank')}
+                                />
                             </Space>
                         )}
                     />
                 </Header>
                 <Routes>
-                    <Route path="/" element={<Dashboard />} />
+                    {/* <Route path="/" element={<Dashboard />} /> */}
+                    <Route path="/" element={<Navigate to="settings/customizer/presets" replace />} />
                     
                     <Route path="/settings" element={<Settings />}>
                         <Route index element={<Navigate to="customizer/presets" replace />} />

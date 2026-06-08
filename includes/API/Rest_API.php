@@ -141,9 +141,7 @@ class Rest_API
 			)
 		);
 
-		register_rest_route(
-			self::NAMESPACE,
-			'/get-option',
+		register_rest_route( self::NAMESPACE, '/get-option',
 			array(
 				'methods'  => 'GET',
 				'callback' => [$this, 'rest_get_option'],
@@ -159,9 +157,7 @@ class Rest_API
 			)
 		);
 
-		register_rest_route(
-			self::NAMESPACE,
-			'/set-option',
+		register_rest_route( self::NAMESPACE, '/set-option',
 			array(
 				'methods'  => 'POST',
 				'callback' => [$this, 'rest_set_option'],
@@ -919,58 +915,6 @@ class Rest_API
         return rest_ensure_response( array(
             'success' => true,
             'data'    => $data,
-        ) );
-    }
-
-    public function get_product_specifications( WP_REST_Request $request ) {
-        $product_id = intval( $request->get_param( 'product_id' ) );
-
-        if ( ! $product_id ) {
-            return new WP_Error(
-                'invalid_product_id',
-                __( 'Invalid product ID', 'authguard' ),
-                array( 'status' => 400 )
-            );
-        }
-
-        $specifications_data = get_post_meta( $product_id, '_mos_specifications_data', true );
-
-        if ( empty( $specifications_data ) ) {
-            $specifications_data = array();
-        }
-
-        return rest_ensure_response( array(
-            'success' => true,
-            'data'    => $specifications_data,
-        ) );
-    }
-
-    public function save_product_specifications( WP_REST_Request $request ) {
-        $product_id = intval( $request->get_param( 'product_id' ) );
-
-        if ( ! $product_id ) {
-            return new WP_Error(
-                'invalid_product_id',
-                __( 'Invalid product ID', 'authguard' ),
-                array( 'status' => 400 )
-            );
-        }
-
-        $data = $request->get_json_params();
-
-        if ( ! isset( $data['specifications'] ) ) {
-            return new WP_Error(
-                'missing_data',
-                __( 'Missing specifications data', 'authguard' ),
-                array( 'status' => 400 )
-            );
-        }
-
-        $updated = update_post_meta( $product_id, '_mos_specifications_data', $data['specifications'] );
-
-        return rest_ensure_response( array(
-            'success' => true,
-            'message' => __( 'Specifications saved successfully', 'authguard' ),
         ) );
     }
     
