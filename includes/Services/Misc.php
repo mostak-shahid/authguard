@@ -78,7 +78,7 @@ class Misc
     public function block_register_page() {
         global $pagenow;
         if ($pagenow === 'wp-login.php' && isset($_GET['action']) && $_GET['action'] === 'register') {
-            wp_safe_redirect(home_url('/wp-login.php'));
+            wp_safe_redirect(wp_login_url());
             exit;
         }
     }

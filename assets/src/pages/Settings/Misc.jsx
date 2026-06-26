@@ -4,7 +4,6 @@ import { useOutletContext } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import ActionButtons from "./ActionButtons";
 import { MediaUploaderControl, SkeletonPlaceholder, UnitControl } from "../../components";
-import ImageSelectorStandalone from "../../components/ImageSelector/ImageSelector";
 
 const { Title, Paragraph } = Typography;
 const Misc = () => {

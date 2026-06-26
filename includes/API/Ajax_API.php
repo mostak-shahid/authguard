@@ -88,7 +88,7 @@ class Ajax_API
 			delete_option('authguard_flush_rewrite');
 		}
 	}	
-	public static function verify_user_password_ajax() {
+	public static function authguard_verify_user_password_ajax() {
 		check_ajax_referer('verify_password_nonce', 'nonce');
 		
 		$password = isset($_POST['password']) ? sanitize_text_field( wp_unslash( $_POST['password'] ) ) : '';

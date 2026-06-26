@@ -155,78 +155,101 @@ class Action_Hook
 			}
 		}
 	}
-	public static function authguard_deactivation_scripts()
-	{
+	/**
+	* Renders the password modal HTML structural markup in the admin footer.
+	*/
+	public static function render_deactivation_modal_html() {
+		// Restrict rendering exclusively to the main plugins page
+		$screen = get_current_screen();
+		if ( ! $screen || 'plugins' !== $screen->base ) {
+			return;
+		}
 		?>
 		<!-- Password Modal -->
-		<div id="password-modal">
+		<div id="password-modal" style="display:none;">
 			<div class="modal-content">
-				<div class="modal-header">Verify Your Password</div>
+				<div class="modal-header"><?php esc_html_e( 'Verify Your Password', 'authguard' ); ?></div>
 				<div class="modal-body">
-					<label for="plugin-password">Enter your current password to deactivate this plugin:</label>
-					<input type="password" id="plugin-password" class="modal-input" placeholder="Password">
-					<div id="password-error" class="modal-error"></div>
+					<label for="plugin-password"><?php esc_html_e( 'Enter your current password to deactivate this plugin:', 'authguard' ); ?></label>
+					<input type="password" id="plugin-password" class="modal-input" placeholder="<?php esc_attr_e( 'Password', 'authguard' ); ?>">
+					<div id="password-error" class="modal-error" style="display:none;"></div>
 				</div>
 				<div class="modal-footer">
-					<button type="button" id="cancel-deactivation" class="button">Cancel</button>
-					<button type="button" id="verify-password" class="button button-primary">Verify & Deactivate</button>
+					<button type="button" id="cancel-deactivation" class="button"><?php esc_html_e( 'Cancel', 'authguard' ); ?></button>
+					<button type="button" id="verify-password" class="button button-primary"><?php esc_html_e( 'Verify & Deactivate', 'authguard' ); ?></button>
 				</div>
 			</div>
 		</div>
-		<script type="text/javascript">
-			jQuery(document).ready(function($) {
-				var deactivateUrl = '';
+		<?php
+	}
+
+	/**
+	 * Enqueues the operational deactivation script logic layer.
+	 */
+	public static function enqueue_deactivation_inline_script() {
+		// Restrict script execution exclusively to the main plugins page
+		$screen = get_current_screen();
+		if ( ! $screen || 'plugins' !== $screen->base ) {
+			return;
+		}
+
+		$nonce = wp_create_nonce( 'verify_password_nonce' );
+
+		$script = "
+		jQuery(document).ready(function($) {
+			var deactivateUrl = '';
+			
+			// Intercept deactivate link click
+			$('tr[data-plugin=\"authguard/authguard.php\"] .deactivate a').on('click', function(e) {
+				e.preventDefault();
+				deactivateUrl = $(this).attr('href');
+				$('#password-modal').show();
+				$('#plugin-password').focus();
+			});
+			
+			// Close modal
+			$('#cancel-deactivation, #password-modal').on('click', function(e) {
+				if (e.target === this) {
+					$('#password-modal').hide();
+					$('#plugin-password').val('');
+					$('#password-error').hide();
+				}
+			});
+			
+			// Verify password and deactivate
+			$('#verify-password').on('click', function() {
+				var password = $('#plugin-password').val();
 				
-				// Intercept deactivate link click
-				$('tr[data-plugin="authguard/authguard.php"] .deactivate a').on('click', function(e) {
-					e.preventDefault();
-					deactivateUrl = $(this).attr('href');
-					$('#password-modal').show();
-					$('#plugin-password').focus();
-				});
-				
-				// Close modal
-				$('#cancel-deactivation, #password-modal').on('click', function(e) {
-					if (e.target === this) {
-						$('#password-modal').hide();
-						$('#plugin-password').val('');
-						$('#password-error').hide();
-					}
-				});
-				
-				// Verify password and deactivate
-				$('#verify-password').on('click', function() {
-					var password = $('#plugin-password').val();
-					
-					$.ajax({
-						url: ajaxurl,
-						type: 'POST',
-						data: {
-							action: 'verify_user_password',
-							password: password,
-							nonce: '<?php echo esc_html( wp_create_nonce( 'verify_password_nonce' ) ); ?>'
-						},
-						success: function(response) {
-							if (response.success) {
-								// Password correct, proceed with deactivation
-								window.location.href = deactivateUrl;
-							} else {
-								// Password incorrect
-								$('#password-error').text(response.data.message).show();
-								$('#plugin-password').val('').focus();
-							}
+				$.ajax({
+					url: ajaxurl,
+					type: 'POST',
+					data: {
+						action: 'verify_user_password',
+						password: password,
+						nonce: '" . esc_js( $nonce ) . "'
+					},
+					success: function(response) {
+						if (response.success) {
+							window.location.href = deactivateUrl;
+						} else {
+							$('#password-error').text(response.data.message).show();
+							$('#plugin-password').val('').focus();
 						}
-					});
-				});
-				
-				// Allow Enter key to submit
-				$('#plugin-password').on('keypress', function(e) {
-					if (e.which === 13) {
-						$('#verify-password').click();
 					}
 				});
 			});
-		</script>
-		<?php
+			
+			// Allow Enter key to submit
+			$('#plugin-password').on('keypress', function(e) {
+				if (e.which === 13) {
+					$('#verify-password').click();
+				}
+			});
+		});
+		";
+
+		// Attach script layout logic directly onto core utility engine
+		wp_add_inline_script( 'wp-util', $script );
 	}
+
 }

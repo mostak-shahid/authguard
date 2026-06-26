@@ -28,6 +28,7 @@ class Two_FA
 			add_action( 'login_init', [ $this, 'prepare_login_screen' ] );
 			add_action( 'login_enqueue_scripts', [ $this, 'enqueue_login_styles' ], 21 );
 			add_filter( 'login_message', [ $this, 'filter_login_message' ] );
+			add_action( 'login_enqueue_scripts', [ $this, 'enqueue_login_script' ], 21 );
 			add_action( 'admin_post_nopriv_verify_email_2fa', [ $this, 'handle_verify' ] );
 			add_action( 'admin_post_nopriv_resend_email_2fa', [ $this, 'handle_resend' ] );
 			add_action( 'admin_post_verify_email_2fa', [ $this, 'handle_verify' ] );
@@ -167,6 +168,11 @@ class Two_FA
 		return $notice_html . $instruction_html . $this->get_2fa_form_markup();
 	}
 
+		/**
+	 * Renders the 2FA form markup.
+	 * 
+	 * @return string HTML markup for the 2FA form.
+	 */
 	private function get_2fa_form_markup() {
 		if ( $this->pending_user_id <= 0 ) {
 			return '';
@@ -195,7 +201,20 @@ class Two_FA
 				<p class="authguard-2fa-help"><?php echo esc_html__( 'Need to try again?', 'authguard' ); ?></p>
 			</div>
 		</div>
-		<script type="text/javascript">
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * Enqueues the 2FA inline JavaScript on the login page.
+	 * Hook this method into 'login_enqueue_scripts'.
+	 */
+	public function enqueue_login_script() {
+		if ( $this->pending_user_id <= 0 ) {
+			return;
+		}
+
+		$script = "
 		(function() {
 			var resendBtn = document.querySelector('.authguard-2fa-resend-btn');
 			if (resendBtn) {
@@ -203,26 +222,27 @@ class Two_FA
 					e.preventDefault();
 					var nonce = this.getAttribute('data-nonce');
 					var xhr = new XMLHttpRequest();
-					xhr.open('POST', '<?php echo esc_js( admin_url( 'admin-post.php' ) ); ?>', true);
+					xhr.open('POST', '" . esc_js( admin_url( 'admin-post.php' ) ) . "', true);
 					xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
 					xhr.onload = function() {
 						if (xhr.status === 200) {
-							var response = xhr.responseText;
-							alert('<?php echo esc_js( __( 'A new code was sent to your email address.', 'authguard' ) ); ?>');
+							alert('" . esc_js( __( 'A new code was sent to your email address.', 'authguard' ) ) . "');
 							location.reload();
 						}
 					};
 					xhr.onerror = function() {
-						alert('<?php echo esc_js( __( 'An error occurred. Please try again.', 'authguard' ) ); ?>');
+						alert('" . esc_js( __( 'An error occurred. Please try again.', 'authguard' ) ) . "');
 					};
 					xhr.send('action=resend_email_2fa&_wpnonce=' + encodeURIComponent(nonce));
 				});
 			}
 		})();
-		</script>
-		<?php
-		return ob_get_clean();
+		";
+
+		// Attach to 'jquery' script handle which automatically loads on the login page
+		wp_add_inline_script( 'jquery', $script );
 	}
+
 
 	/**
 	 * Handle verification POST (admin_post endpoint).

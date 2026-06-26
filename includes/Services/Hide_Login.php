@@ -89,10 +89,10 @@ class Hide_Login
             // Mimic wp-login.php behavior
             global $pagenow;
             $pagenow = 'wp-login.php';
-            // Set up required constants
-            if ( ! defined( 'WP_LOGIN_PATH' ) ) {
-                define( 'WP_LOGIN_PATH', ABSPATH . 'wp-login.php' );
-            }
+            // // Set up required constants
+            // if ( ! defined( 'WP_LOGIN_PATH' ) ) {
+            //     define( 'WP_LOGIN_PATH', ABSPATH . 'wp-login.php' );
+            // }
             if ( file_exists( WP_LOGIN_PATH ) ) {
                 require_once WP_LOGIN_PATH;
                 exit;
