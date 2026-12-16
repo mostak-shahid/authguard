@@ -113,7 +113,7 @@ class AdminClass
 	 */
 	public function enqueue_scripts($hook)
 	{
-
+		$asset_path = AUTHGUARD_URL . 'assets/build/';
 		/**
 		 * This function is provided for demonstration purposes only.
 		 *
@@ -136,7 +136,6 @@ class AdminClass
 			// 	$this->version,
 			// 	true
 			// );
-			$asset_path = AUTHGUARD_URL . 'assets/build/';
 			wp_enqueue_script(
 				'authguard' . '-react',
 				$asset_path . 'app.js',
